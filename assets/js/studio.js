@@ -37,18 +37,8 @@ const scale = () => {
   // Aim for 9–14 CSS pixels while keeping labels clear of neighboring objects.
   const tagSize=Math.max(16,Math.min(43,14/k,Math.max(31,9/k)));
   plane.style.setProperty('--tag-size',tagSize+'px');
-  if(small.matches && !menu.hidden) {
-    const space = Math.max(0, (innerHeight-menu.scrollHeight-bar-22-rect.height)/2);
-    const top=Math.round(bar+6+space);
-    wrap.style.top=top+'px';
-    menu.style.setProperty('--menu-y',Math.round(top+rect.height+10)+'px');
-  } else {
-    wrap.style.removeProperty('top');
-    menu.style.removeProperty('--menu-y');
-  }
 };
-// Keep independent open states when rotating between a menu below the room
-// and one in the top bar. An automatic portrait menu shouldn't cover the desk.
+// Keep independent open states for the portrait grid and the wider menu.
 const openMenu = {portrait:true, wide:!menu.hidden};
 function switchLayout(){
   const open=openMenu[small.matches?'portrait':'wide'];
@@ -65,7 +55,7 @@ function requestScale(){
   if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;scale()});
 }
 const resize=new ResizeObserver(requestScale);
-[stage,nav,menu].forEach(el=>resize.observe(el));
+[stage,nav].forEach(el=>resize.observe(el));
 window.addEventListener('resize',requestScale);
 window.visualViewport?.addEventListener('resize',requestScale);
 switchLayout();
