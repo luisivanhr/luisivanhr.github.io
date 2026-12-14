@@ -31,7 +31,7 @@
 }
 .study-banner::before{content:"";position:absolute;inset:0 0 0 auto;width:57%;z-index:-1;
   mask-image:linear-gradient(90deg,transparent,#000 23%)}
-.publication-banner::before{background:url('../images/desk/sections.png') right top/100% 201% no-repeat}
+.publication-banner::before{background:url('../images/desk/web/sections.webp') right top/100% 201% no-repeat}
 .courses-toolbar,.publications-tools{
   display:flex;flex-wrap:wrap;align-items:center;gap:var(--space);
   padding:clamp(22px,2.3vw,36px) 0 clamp(19px,1.85vw,30px);
@@ -89,7 +89,7 @@
 }
 .courses-page .courses-shell{max-width:none;margin:0;background:none;box-shadow:none}
 .jump-banner{justify-content:space-between;gap:3.3vw}
-.jump-banner::before{background:url('../images/desk/materials.png') left bottom/200% 200%;width:80%;opacity:.48}
+.jump-banner::before{background:url('../images/desk/web/materials.webp') left bottom/200% 200%;width:80%;opacity:.48}
 .jump-equations{margin-left:auto;display:grid;gap:.66em;line-height:1.1;color:#f5ead6;
   font:normal clamp(14px,1.32vw,24px)/1.2 var(--serif);white-space:nowrap}
 .jump-equations .katex{color:inherit}
@@ -183,7 +183,7 @@
   height:var(--banner-height);margin:0;
 }
 .directory-banner::before{
-  background-image:url('../images/desk/studio.png');background-repeat:no-repeat;
+  background-image:url('../images/desk/web/studio-1672.webp');background-repeat:no-repeat;
   background-size:auto 400%;width:min(57%,calc(var(--banner-height) * 3));
   mask-image:linear-gradient(90deg,transparent,#000 40%);
 }
@@ -194,7 +194,10 @@
 .banner-presentations::before{background-position:100% 31%}
 .banner-news::before{background-position:69% 93%;background-size:auto 500%}
 .banner-cv::before{background-position:23% 98%;background-size:auto 470%}
-.banner-models::before{background-image:url('../images/desk/prints.png');background-position:100% 8%;background-size:200% auto}
+@media(max-width:960px){
+  .directory-banner::before{background-image:url('../images/desk/web/studio-1280.webp')}
+}
+.banner-models::before{background-image:url('../images/desk/web/prints.webp');background-position:100% 8%;background-size:200% auto}
 :is(.about-page,.cv-page,.blog-container,.presentations-container,.news-page,.achievements-page,.models-page,.hobbies-page){
   min-height:calc(100dvh - 15vw - 44px);color:var(--reading-ink);background:var(--paper);font-size:var(--book-size)
 }

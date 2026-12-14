@@ -209,7 +209,7 @@ function siteUrl(path) {
     const div = document.createElement('div');
     div.className = 'slide';
     div.dataset.modelTitle = item.title || '';
-    const imgUrl = item.image || item.cover || '';
+    const imgUrl = item.preview_image || item.image || item.cover || '';
     const image = document.createElement('div');
     image.className = 'img';
     if (imgUrl) image.style.backgroundImage = `url("${imgUrl}")`;
@@ -342,9 +342,6 @@ function siteUrl(path) {
         return;
       }
 
-      // Preload first few images for smoother start
-      items.slice(0,4).forEach(x => { if (x.image) { const im = new Image(); im.src = x.image; } });
-
       show(0);
 
       // rotation cadence (respect reduced motion by slowing down)
@@ -355,7 +352,7 @@ function siteUrl(path) {
       const pause = () => clearInterval(timer);
       const resume = () => {
         pause();
-        if (!modelLink.matches(':hover, :focus')) {
+        if (!document.hidden && items.length>1 && !modelLink.matches(':hover, :focus')) {
           timer = setInterval(() => show(idx + 1), period);
         }
       };
@@ -363,13 +360,16 @@ function siteUrl(path) {
       modelLink.addEventListener('focus', pause);
       modelLink.addEventListener('mouseleave', resume);
       modelLink.addEventListener('blur', resume);
+      document.addEventListener('visibilitychange', resume);
       resume();
     } catch (e) {
       console.warn('Models screen failed:', e);
     }
   }
 
-  document.addEventListener('DOMContentLoaded', start);
+  // This script is deferred. Start as soon as the markup exists, without
+  // waiting for the room artwork or any other scripts.
+  start();
 })();
 
 })();
@@ -379,6 +379,25 @@ function hydrateBoardMath(){
   if (!board) return;
 
   async function renderLatex(latexList){
+    const cached = document.querySelector('#desk-equations')?.content;
+    const lines = cached ? Array.from(cached.querySelectorAll('svg[data-tex]')) : [];
+    if (lines.length === latexList.length && lines.every((line, i) => line.dataset.tex === latexList[i])) {
+      board.replaceChildren(cached.cloneNode(true));
+      return;
+    }
+    // The editable JSON always wins. Only changed equations need a typesetter.
+    if (!window.katex && !window.MathJax) {
+      const base = 'https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/';
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = base + 'katex.min.css';
+      const script = document.createElement('script');
+      script.src = base + 'katex.min.js';
+      await new Promise(resolve => {
+        script.onload = script.onerror = resolve;
+        document.head.append(css, script);
+      });
+    }
     // Clear the board
     board.replaceChildren();
     // Use KaTeX if available
@@ -449,5 +468,4 @@ function hydrateBoardMath(){
   });
 }
 
-// Ensure board hydrates after DOM and when fonts load
-window.addEventListener('load', hydrateBoardMath);
+hydrateBoardMath();

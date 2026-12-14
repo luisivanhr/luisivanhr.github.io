@@ -16,8 +16,8 @@
 .skip:focus{z-index:11000;color:white}
 .site-nav :focus-visible{outline:2px solid #f5c280;outline-offset:2px}
 .desk-page{min-height:100dvh;background:#02090b;--scene-ar:1.7768332}
-.desk-page #desk-wrap{margin:0;background:#02090b;top:var(--bar);height:auto;isolation:isolate;align-items:center}
-.desk-page .stage{aspect-ratio:1672/941;width:min(100vw,calc((100dvh - var(--bar)) * var(--scene-ar)));container-type:inline-size}
+.desk-page #desk-wrap{--desk-top:var(--bar);margin:0;background:#02090b;top:var(--desk-top);height:auto;isolation:isolate;align-items:center}
+.desk-page .stage{aspect-ratio:1672/941;width:min(100vw,calc((100dvh - var(--desk-top)) * var(--scene-ar)));container-type:inline-size}
 .desk-bg{background-size:100% 100%}
 .desk-bg #render,.desk-bg #render canvas,.desk-plane,#motion,.desk-bg #desk-hotspots{position:absolute;inset:0;pointer-events:none}
 .desk-plane{width:1672px;height:941px;transform-origin:0 0;--tag-size:18px}
@@ -52,6 +52,7 @@
   pointer-events:none;left:0;top:0;width:455px;height:220px;transform-origin:0 0;z-index:2;color:#f6f3ea;
   font:normal 21px/1.1 Georgia,serif;text-shadow:.4px 0 2px #f5f1e848;opacity:.93;overflow:hidden;will-change:auto}
 .board-math .board-eq{flex:none}
+.board-math .board-eq svg{position:static;width:var(--line-w);height:var(--line-h);font:1.17em Georgia,serif}
 .board-math .katex-display{margin:0}
 .board-math .katex-display>.katex{white-space:nowrap}
 #tooltip{font-size:16px;line-height:1.4;background:#06191df5;border-color:#b39c6e91;color:#fff6e4}
@@ -68,18 +69,21 @@
   #nav-list ul{gap:.4em}
   #nav-list a{padding:.6em}
   #nav-list li:first-child{width:100%}
-  #desk-hotspots .hotspot[data-target=achievements] .tag{font-size:21px;left:87%}
+}
+@container (max-width: 820px){
+  #desk-hotspots .hotspot[data-target=achievements] .tag{font-size:min(34px,var(--tag-size));left:96%}
+  #desk-hotspots .hotspot[data-target=about] .tag{left:69%}
   #desk-hotspots .hotspot[data-target=news] .tag{left:0;top:-12%}
+  #desk-hotspots .tag{padding-inline:.54em}
 }
 @media(max-width:490px){
  .nav-teaser .site-owner{display:none}
  .desk-page .nav-teaser{gap:8px}
  #nav-list{padding:9px}
 }
-@media(max-width:690px) and (orientation:portrait){
- .desk-page #desk-wrap{align-items:start;top:calc(var(--bar) + 4svh)}
- .desk-page:has(#nav-list:not([hidden])) #desk-wrap{top:calc(50dvh - 28.14vw)}
- .desk-page .site-nav #nav-list{position:absolute;top:var(--menu-y,calc(50dvh + 31vw));width:100%;padding:6px 5vw;font-size:15px}
+@media(max-width:690px) and (orientation:portrait), (max-width:1024px) and (pointer:coarse) and (orientation:portrait){
+ .desk-page:has(#nav-list:not([hidden])) #desk-wrap{align-items:start;top:calc(50dvh - 28.14vw)}
+ .desk-page .site-nav #nav-list{position:absolute;top:var(--menu-y,calc(50dvh + 31vw));max-height:calc(100dvh - var(--menu-y,0px));overflow-y:auto;width:100%;padding:6px 5vw;font-size:15px}
  .desk-page #nav-list ul{display:grid;grid-template-columns:1fr 1fr;gap:0 2vw}
  .desk-page #nav-list li:first-child{display:none}
  .desk-page #nav-list a{display:block;padding:.62em;border-bottom:1px solid #ffffff23;border-radius:0}
@@ -134,11 +138,9 @@
 #tooltip[data-target="about"].has-thumb .thumb{height:86px;object-position:50% 45%;border-radius:4px}
 
 /* Both room exposures share the same camera and interactive surfaces. */
-.desk-bg::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:var(--desk-lit-image) center / 100% 100% no-repeat;opacity:0
-}
-.desk-bg.lights-on::before{opacity:1}
+.desk-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.studio .desk-art{opacity:0}
+.desk-bg.lights-on .studio .desk-art{opacity:1}
 .desk-bg:not(.lights-on) #portrait-glass img{filter:brightness(.75) saturate(.82)}
 .desk-page .desk-bg:not(.lights-on) #board-math{opacity:.9}
 #desk-hotspots #desk-lamp{
@@ -162,7 +164,7 @@
 #desk-lamp:focus-visible{outline:0}
 #desk-lamp:focus-visible .tag{outline:3px solid #b5f7ff;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
-  .desk-bg[data-ready]::before,.desk-bg[data-ready] #portrait-glass img,.desk-bg[data-ready] #board-math{transition:opacity .32s ease,filter .32s ease}
+  .desk-bg[data-ready] .studio .desk-art,.desk-bg[data-ready] #portrait-glass img,.desk-bg[data-ready] #board-math{transition:opacity .32s ease,filter .32s ease}
 }
 
 /* The original monitor illustration is the stationary layer of the animation. */

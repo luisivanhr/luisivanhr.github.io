@@ -42,11 +42,12 @@ function uv(mesh,coords=[[0,1],[1,1],[1,0],[0,0]]){
 // Bake the reference lighting into each mesh at its rest pose. The third coordinate
 // compensates for perspective across sloping faces. Coordinates stay fixed on the
 // object as it moves, including the grain and metal pull on the CV drawer.
-function surfaceProjection(photo,dusk){
+function surfaceProjection(){
   const lights={value:0};
+  const dusk={value:null},photo={value:null};
   function finish(){
     return new T.ShaderMaterial({
-      uniforms:{lights,dusk:{value:dusk},photo:{value:photo},exposure:{value:1}},
+      uniforms:{lights,dusk,photo,exposure:{value:1}},
       side:T.DoubleSide,clipping:true,
       vertexShader:`
         #include <clipping_planes_pars_vertex>
@@ -97,7 +98,7 @@ function surfaceProjection(photo,dusk){
     mesh.material=material;
     return mesh;
   }
-  return {bind,wood,finish,lights};
+  return {bind,wood,finish,lights,dusk,photo};
 }
 
 function drawer(scene,bake,ink){
@@ -279,7 +280,7 @@ function papers(scene,print){
   };
 }
 
-export async function makeStudy(host,base){
+export async function makeStudy(host,base,roomArt){
   const canvas=document.createElement('canvas');
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if(!context)return null;
@@ -291,18 +292,40 @@ export async function makeStudy(host,base){
   const camera=new T.PerspectiveCamera(2*Math.atan(H/(2*F))*180/Math.PI,W/H,8,5000);
   camera.position.z=F;camera.updateMatrixWorld();
   const loader=new T.TextureLoader();
-  const [dusk,photo,prints,cover]=await Promise.all(['studio-dusk','studio','prints','bindings'].map(name=>loader.loadAsync(base+name+'.png')));
+  const [prints,cover]=await Promise.all([
+    loader.loadAsync(base+'prints.webp'),
+    loader.loadAsync(base+'bindings.webp')
+  ]);
   cover.repeat.set(.49,.56);cover.offset.set(.005,.01);
-  for(const tex of [dusk,photo,prints,cover]){
+  function configure(tex){
     tex.colorSpace=T.SRGBColorSpace;
     tex.anisotropy=Math.min(6,renderer.capabilities.getMaxAnisotropy());
+    tex.needsUpdate=true;
+    return tex;
   }
+  configure(prints);
+  configure(cover);
   const diagrams=[0,1].map(i=>{
     const t=prints.clone();
     t.repeat.set(.49,.49);t.offset.set(.005+.5*i,.005);t.needsUpdate=true;
     return t;
   });
-  const bake=surfaceProjection(photo,dusk);
+  // Reuse the decoded responsive images. All materials share these uniforms
+  // so a resize or lamp toggle never requests a second copy of the room.
+  const bake=surfaceProjection();
+  function setArtwork(dark,lit){
+    const previous=new Set([bake.dusk.value,bake.photo.value]);
+    for(const [uniform,img] of [[bake.dusk,dark],[bake.photo,lit]]){
+      if(!img?.naturalWidth || !img.complete || uniform.value?.name===img.currentSrc)continue;
+      uniform.value=configure(new T.Texture(img));
+      uniform.value.name=img.currentSrc;
+    }
+    if(!lit?.complete || !lit.naturalWidth)bake.photo.value=bake.dusk.value;
+    previous.delete(bake.dusk.value);
+    previous.delete(bake.photo.value);
+    for(const texture of previous)texture?.dispose();
+  }
+  setArtwork(roomArt);
   const fill=new T.HemisphereLight(0xffffff,0xb99f8c);
   const key=new T.DirectionalLight();
   key.position.set(-150,630,360);scene.add(fill,key);
@@ -357,6 +380,7 @@ export async function makeStudy(host,base){
   }
   draw(performance.now());
   return {
+    setArtwork,
     setLights(on,instant){
       targetLight=on?1:0;
       if(lighting===targetLight)return;

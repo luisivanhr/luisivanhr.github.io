@@ -170,7 +170,7 @@ layout: default
                     <div class="models-table-model">
                       <span class="models-thumb" aria-hidden="true">
                         {% if model.image %}
-                          <img src="{{ model.image | relative_url }}" alt="">
+                          <img src="{{ site.data.web_images[model.image] | default: model.image | relative_url }}" alt="">
                         {% else %}
                           <span class="models-thumb-fallback"></span>
                         {% endif %}
@@ -257,7 +257,8 @@ layout: default
 
                 <a class="models-detail-thumb{% if model.image_fit == 'contain' %} models-detail-thumb--contain{% endif %}" href="{{ model.url | relative_url }}">
                   {% if model.image %}
-                    <img src="{{ model.hero_image | default: model.image | relative_url }}" alt="{{ model.image_alt | default: model.title | escape }}">
+                    {% assign preview = model.hero_image | default: model.image %}
+                    <img src="{{ site.data.web_images[preview] | default: preview | relative_url }}" alt="{{ model.image_alt | default: model.title | escape }}">
                   {% else %}
                     <span class="models-thumb-fallback"></span>
                   {% endif %}

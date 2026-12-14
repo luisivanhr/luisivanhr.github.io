@@ -4,13 +4,15 @@ layout: default
 desk: true
 ---
 
-<main id="desk-wrap" aria-label="Interactive desk" style="--desk-bg-image:url('{{ '/assets/images/desk/studio-dusk.png' | relative_url }}');--desk-lit-image:url('{{ '/assets/images/desk/studio.png' | relative_url }}')">
+<main id="desk-wrap" aria-label="Interactive desk">
   <div class="stage">
-    <div class="desk-bg" data-art="{{ '/assets/images/desk/' | relative_url }}">
+    <div class="desk-bg" data-art="{{ '/assets/images/desk/web/' | relative_url }}" style="--desk-bg-image:url('{% include desk-preview.html %}')">
+      {% include desk-art.html name="studio-dusk" %}
+      <template id="lit-room">{% include desk-art.html name="studio" %}</template>
       <div id="render"></div>
       <div class="desk-plane">
         <div id="portrait-glass" aria-hidden="true">
-          <img src="{{ '/assets/images/desk/portrait.png' | relative_url }}" alt="">
+          <img src="{{ '/assets/images/desk/web/portrait.webp' | relative_url }}" alt="">
         </div>
         <div id="board-math" class="board-math" data-src="{{ '/data/equations.json' | relative_url }}"></div>
         {% include study-details.html %}
@@ -42,10 +44,11 @@ desk: true
     </div>
   </div>
 </main>
+{% include desk-equations.html %}
 <div id="tooltip"
      data-about-title="About me"
      data-about-summary="Luis Iv&aacute;n Hern&aacute;ndez Ru&iacute;z | AlpacaTech株式会社 | Mathematics PhD"
-     data-about-image="{{ '/assets/images/desk/portrait.png' | relative_url }}"
+     data-about-image="{{ '/assets/images/desk/web/portrait.webp' | relative_url }}"
      hidden>
   <img class="thumb" alt="">
   <div class="info">

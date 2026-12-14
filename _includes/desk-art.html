@@ -1,0 +1,7 @@
+{% assign art = '/assets/images/desk/web/' | append: include.name | relative_url %}
+<picture class="{{ include.name }}" aria-hidden="true">
+  <source media="(max-width:540px), (max-height:375px)" srcset="{{ art }}-640.webp, {{ art }}-960.webp 2x">
+  <source media="(max-width:960px), (max-height:585px)" srcset="{{ art }}-960.webp, {{ art }}-1280.webp 2x">
+  <source media="(max-width:1280px), (max-height:760px)" srcset="{{ art }}-1280.webp, {{ art }}-1672.webp 2x">
+  <img class="desk-art" src="{{ art }}-1672.webp" width="1672" height="941" alt="" fetchpriority="high" decoding="async">
+</picture>

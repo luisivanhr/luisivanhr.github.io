@@ -7,7 +7,10 @@ const glass = $('#portrait-glass'), processing = $('#processing'), lamp = $('#de
 const clock=$('#wall-clock'), atlas=$('#atlas-panel');
 const paths=$('#brownian-paths'), payoff=$('#call-payoff');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const small = matchMedia('(max-width:690px) and (orientation:portrait)');
+const small = matchMedia('(max-width:690px) and (orientation:portrait), (max-width:1024px) and (pointer:coarse) and (orientation:portrait)');
+const nav = $('.site-nav'), menu = $('#nav-list');
+const roomArt = $('.studio-dusk img');
+let lampArt;
 let hidden=false, lights=false;
 try {
   lights=sessionStorage.getItem('studio.lights') === 'true';
@@ -26,26 +29,46 @@ tags.onclick=()=>{
 };
 syncTags();
 const scale = () => {
-  const k=stage.getBoundingClientRect().width/1672;
+  const bar=nav.offsetHeight;
+  wrap.style.setProperty('--desk-top',bar+'px');
+  const rect=stage.getBoundingClientRect();
+  const k=rect.width/1672;
   plane.style.transform='scale('+k+')';
-  plane.style.setProperty('--tag-size', Math.max(16, Math.min(31,14/k))+'px');
-  if(!small.matches)wrap.style.removeProperty('top');
-  if(small.matches && !$('#nav-list').hidden) {
-    const stageH=stage.getBoundingClientRect().height;
-    const space = Math.max(0, (innerHeight- $('#nav-list').offsetHeight - 65 - stageH)/2);
-    const top= Math.round(50+space);
+  // Aim for 9–14 CSS pixels while keeping labels clear of neighboring objects.
+  const tagSize=Math.max(16,Math.min(43,14/k,Math.max(31,9/k)));
+  plane.style.setProperty('--tag-size',tagSize+'px');
+  if(small.matches && !menu.hidden) {
+    const space = Math.max(0, (innerHeight-menu.scrollHeight-bar-22-rect.height)/2);
+    const top=Math.round(bar+6+space);
     wrap.style.top=top+'px';
-    $('#nav-list').style.setProperty('--menu-y',Math.round(top+stageH+10)+'px');
+    menu.style.setProperty('--menu-y',Math.round(top+rect.height+10)+'px');
+  } else {
+    wrap.style.removeProperty('top');
+    menu.style.removeProperty('--menu-y');
   }
 };
-new ResizeObserver(scale).observe(stage);
-new ResizeObserver(scale).observe($('#nav-list'));
-window.addEventListener('resize',scale);
-if(small.matches && $('#nav-list').hidden) {
-  $('#nav-list').hidden=false;
-  $('#nav-toggle').setAttribute('aria-expanded','true');
+// Keep independent open states when rotating between a menu below the room
+// and one in the top bar. An automatic portrait menu shouldn't cover the desk.
+const openMenu = {portrait:true, wide:!menu.hidden};
+function switchLayout(){
+  const open=openMenu[small.matches?'portrait':'wide'];
+  menu.hidden=!open;
+  $('#nav-toggle').setAttribute('aria-expanded',String(open));
+  scale();
 }
-scale();
+small.addEventListener('change',()=>{
+  openMenu[small.matches?'wide':'portrait']=!menu.hidden;
+  switchLayout();
+});
+let resizeFrame=0;
+function requestScale(){
+  if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;scale()});
+}
+const resize=new ResizeObserver(requestScale);
+[stage,nav,menu].forEach(el=>resize.observe(el));
+window.addEventListener('resize',requestScale);
+window.visualViewport?.addEventListener('resize',requestScale);
+switchLayout();
 // Map an editable HTML rectangle onto a four-corner surface in the room.
 function project(element,w,h,quad,dx=0,dy=0) {
   const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=quad;
@@ -119,12 +142,33 @@ document.fonts.addEventListener('loadingdone',fitMath);
 fitMath();
 
 let active='', model=null;
+function updateLighting(){
+  const on=lights && !!lampArt?.complete && !!lampArt.naturalWidth;
+  scene.classList.toggle('lights-on',on);
+  model?.setLights(on,reduce.matches);
+}
+function syncArtwork(){
+  model?.setArtwork(roomArt,lampArt);
+  updateLighting();
+}
+roomArt.addEventListener('load',syncArtwork);
 function setLights(on){
   lights=on;
   lamp.setAttribute('aria-checked',String(on));
   lamp.title=on?'Turn lights off':'Turn lights on';
-  scene.classList.toggle('lights-on',on);
-  model?.setLights(on,reduce.matches);
+  if(on && !lampArt){
+    const template=$('#lit-room');
+    const fragment=template.content.cloneNode(true);
+    lampArt=fragment.querySelector('img');
+    lampArt.addEventListener('load',syncArtwork);
+    lampArt.addEventListener('error',()=>{
+      lampArt.closest('picture').remove();
+      lampArt=null;
+      setLights(false);
+    });
+    template.after(fragment);
+  }
+  updateLighting();
 }
 lamp.addEventListener('click',()=>{
   setLights(!lights);
@@ -175,36 +219,46 @@ function animate(link,enter) {
   if(!enter && active!==k) return;
   if(!enter && link.matches(':focus-visible'))return;
   active=enter?k:'';
-  if(enter && link.matches(':focus-visible'))loadEffects();
   model?.select(reduce.matches?'':active);
   runEffect(active,active && [link.offsetLeft,link.offsetTop,link.offsetWidth,link.offsetHeight]);
 }
 document.querySelectorAll('.hotspot').forEach(a=>{
-  a.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')animate(a,true)});
+  const animated=['publications','cv','blog','news'].includes(a.dataset.target);
+  a.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='touch')return;
+    if(animated)loadEffects();
+    animate(a,true);
+  });
   a.addEventListener('pointerleave',()=>animate(a,false));
-  a.addEventListener('focus',()=>animate(a,true));
+  a.addEventListener('focus',()=>{
+    if(animated && a.matches(':focus-visible'))loadEffects();
+    animate(a,true);
+  });
   a.addEventListener('blur',()=>animate(a,false));
 });
 reduce.addEventListener('change',()=>{
   motion.replaceChildren();glass.classList.remove('reflecting');model?.select('');
-  if(reduce.matches)model?.setLights(lights,true);
-  else if(hover.matches)loadEffects();
+  if(reduce.matches)updateLighting();
+  else warmEffects();
 });
 // The links, lamp and feeds work without WebGL. Skip the extra textures on
 // touch-only devices unless a visitor uses a keyboard or connects a pointer.
-const hover=matchMedia('(any-hover: hover)');
+const hover=matchMedia('(hover:hover) and (pointer:fine)');
 scene.dataset.ready='static';
 async function loadEffects(){
   if(reduce.matches || scene.dataset.ready!=='static')return;
   scene.dataset.ready='loading';
   try {
-    const {makeStudy}=await import('./room.js');
-    model=await makeStudy($('#render'),scene.dataset.art);
+    const moduleUrl=new URL('./room.js',import.meta.url);
+    moduleUrl.search=new URL(import.meta.url).search;
+    const {makeStudy}=await import(moduleUrl.href);
+    model=await makeStudy($('#render'),scene.dataset.art,roomArt);
     if(!model){
       scene.dataset.ready='fallback';
       return;
     }
-    model.setLights(lights,true);
+    model.setArtwork(roomArt,lampArt);
+    model.setLights(scene.classList.contains('lights-on'),true);
     if(active && !reduce.matches)model.select(active);
     scene.dataset.ready='hybrid';
   } catch(err){
@@ -212,5 +266,11 @@ async function loadEffects(){
     scene.dataset.ready='fallback';
   }
 }
-hover.addEventListener('change',()=>{if(hover.matches)loadEffects()});
-if(hover.matches)loadEffects();
+function warmEffects(){
+  const network=navigator.connection;
+  if(!hover.matches || network?.saveData || /2g|3g/.test(network?.effectiveType))return;
+  if(roomArt.complete)loadEffects();
+  else roomArt.addEventListener('load',loadEffects,{once:true});
+}
+hover.addEventListener('change',warmEffects);
+warmEffects();

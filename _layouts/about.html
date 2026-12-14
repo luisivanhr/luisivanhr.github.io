@@ -27,7 +27,7 @@ layout: default
     <div class="about-dossier-grid">
       <aside class="about-portrait-card">
         <figure class="about-portrait-frame">
-          <img src="{{ '/assets/thumbs/hover-feeds/about_thumb.gif' | relative_url }}" alt="Luis Iván Hernández Ruíz portrait">
+          <img src="{{ '/assets/thumbs/hover-feeds/about_thumb.webp' | relative_url }}" alt="Luis Iván Hernández Ruíz portrait">
         </figure>
         <div>
           <span class="about-label">Luis Iván Hernández Ruíz</span>
@@ -128,7 +128,7 @@ layout: default
                       data-preview-image-alt="{{ photo_alt | escape }}">
                       <span class="about-photo-title">{{ photo.title }}{% if photo_label %}<small>{{ photo_label }}</small>{% endif %}</span>
                       {% if photo_image != "" %}
-                        <img class="about-photo-thumb" src="{{ photo_image | relative_url }}" alt="{{ photo_alt | escape }}" loading="lazy">
+                        <img class="about-photo-thumb" src="{{ site.data.web_images[photo_image] | default: photo_image | relative_url }}" alt="{{ photo_alt | escape }}" loading="lazy">
                       {% else %}
                         <span class="about-photo-date">
                           {% if photo.date and photo.date != "" %}{{ photo.date | date: "%b %-d, %Y" }}{% endif %}

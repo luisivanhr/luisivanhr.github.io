@@ -306,9 +306,21 @@ JSON feeds are generated through `data/*.json` pages and `_layouts/feed.json.htm
 
 The Models feed powers the rotating desk monitor. It emits the full model list sorted by `updated`; the homepage samples up to eight image-bearing models per session: the three most recent plus five randomly selected older models. If no models have images, the same rule falls back to all models.
 
-Edit `data/equations.json` to change the text or equations on the blackboard. The Courses banner uses `_data/course_banner.yml` separately. Each course card uses `course_hero_image` and falls back to the course's `image`.
+Edit `data/equations.json` to change the text or equations on the blackboard. The homepage checks each expression against a cached SVG and loads KaTeX on demand when the text changes. The Courses banner uses `_data/course_banner.yml` separately. Each course card uses `course_hero_image` and falls back to the course's `image`.
 
-The desk links come from `_data/nav.yml`. Their positions in `assets/js/studio.js` use a 1672 × 941 coordinate system. The two lighting states use `assets/images/desk/studio-dusk.png` and `assets/images/desk/studio.png`. Keep their framing identical so the links and the animated objects in `assets/js/room.js` stay aligned.
+The desk links come from `_data/nav.yml`. Their positions in `assets/js/studio.js` use a 1672 × 941 coordinate system. The two lighting states use `assets/images/desk/studio-dusk.png` and `assets/images/desk/studio.png` as source files. Keep their framing identical so the links and animated objects stay aligned.
+
+### Optimized assets
+
+Jekyll serves the checked-in WebP files. After replacing a source image listed in `scripts/optimize_images.cjs`, run that script and commit the refreshed images, tiny preview and image map. New model images without a preview use the source URL. Optionally run `scripts/cache_board.cjs` after changing the equations to avoid a typesetting download. Both scripts are offline authoring tools. For example, in PowerShell with Node installed, run the commands you need from the repository root.
+
+```powershell
+$tools = Join-Path $env:TEMP 'desk-asset-tools'
+npm.cmd install --prefix $tools --no-save sharp@0.34.5 mathjax-full@3.2.2
+$env:NODE_PATH = Join-Path $tools 'node_modules'
+node scripts/optimize_images.cjs
+node scripts/cache_board.cjs
+```
 
 ## Validation And CI
 

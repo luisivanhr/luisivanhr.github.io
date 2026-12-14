@@ -31,8 +31,10 @@
       {%- assign item_date = it.updated | default: it.date -%}
     {%- endif -%}
     {%- assign item_image = "" -%}
+    {%- assign preview_image = "" -%}
     {%- unless it.hide_feed_image -%}
       {%- assign item_image = it.feed_image | default: it.image | default: "" -%}
+      {%- assign preview_image = site.data.web_images[item_image] -%}
       {%- if item_image != "" -%}{%- assign item_image = item_image | relative_url -%}{%- endif -%}
     {%- endunless -%}
     {
@@ -40,7 +42,8 @@
       "url": {{ item_url | jsonify }},
       "date": {{ item_date | date_to_xmlschema | jsonify }},
       "summary": {{ item_summary | jsonify }},
-      "image": {{ item_image | jsonify }},
+      "image": {{ item_image | jsonify }},{% if preview_image and preview_image != "" %}
+      "preview_image": {{ preview_image | relative_url | jsonify }},{% endif %}
       "event_type": {{ it.event_type | default: "" | jsonify }},
       "event_label": {{ it.event_label | default: "" | jsonify }},
       "source_section": {{ it.source_section | default: "" | jsonify }},
