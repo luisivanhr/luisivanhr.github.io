@@ -9,6 +9,7 @@ layout: default
 {% assign cv = site.data.cv %}
 <link rel="stylesheet" href="{{ '/assets/css/cv.css' | relative_url }}?v={{ asset_version }}">
 
+<header class="study-banner directory-banner banner-cv"><h1 id="cv-title">Curriculum Vitae</h1></header>
 <main class="cv-page" data-cv-page>
   <svg aria-hidden="true" focusable="false" class="cv-icons">
     <symbol id="cv-icon-chevron" viewBox="0 0 24 24">
@@ -53,7 +54,7 @@ layout: default
 
   <section class="cv-main" aria-labelledby="cv-title">
     <header class="cv-heading">
-      <h1 id="cv-title">Curriculum Vitae</h1>
+
       <p>{{ cv.intro }}</p>
     </header>
 

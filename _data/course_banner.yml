@@ -1,0 +1,4 @@
+- tex: 'X_t = X_0 + \mu t + \sigma W_t + J_t'
+  fallback: 'Xₜ = X₀ + μt + σWₜ + Jₜ'
+- tex: 'J_t = \displaystyle\sum_{k=1}^{N_t}Y_k,\quad N_t \sim \mathrm{Pois}(\lambda t)'
+  fallback: 'Jₜ = ∑ₖ₌₁ᴺᵗ Yₖ,  Nₜ ∼ Pois(λt)'

@@ -12,10 +12,11 @@ layout: default
 {% assign format_filters = "presentation|Presentation,poster|Poster,short-communication|Short communication,online|Online" | split: "," %}
 <link rel="stylesheet" href="{{ '/assets/css/presentations.css' | relative_url }}?v={{ asset_version }}">
 
+<header class="study-banner directory-banner banner-presentations"><h1>{{ page.title | default: "Presentations" }}</h1></header>
 <div class="presentations-container" data-presentations-page>
   <main class="presentations-main">
     <div class="presentations-heading">
-      <h1>{{ page.title | default: "Presentations" }}</h1>
+
       <p class="presentations-intro">{{ page.summary | default: "Archive of talks, seminars, workshops, posters, and invited presentations spanning stochastic processes, applied mathematics, machine learning, and statistical modeling." }}</p>
       <div class="presentations-tools" aria-label="Presentation search">
         <label class="presentations-search">

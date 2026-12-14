@@ -56,8 +56,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const totalPages = Math.max(1, Math.ceil(filteredPublications.length / perPage));
+    let lastYear;
     filteredPublications.forEach((publication, index) => {
       if (index >= (page - 1) * perPage && index < page * perPage) {
+        publication.classList.toggle('starts-year', publication.dataset.year !== lastYear);
+        lastYear = publication.dataset.year;
         publication.hidden = false;
         publication.style.display = '';
       }
@@ -67,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
       emptyNode.hidden = filteredPublications.length !== 0;
     }
     if (countNode) {
-      countNode.textContent = `Showing ${filteredPublications.length} ${filteredPublications.length === 1 ? 'publication' : 'publications'}`;
+      countNode.textContent = `${filteredPublications.length} ${filteredPublications.length === 1 ? 'publication' : 'publications'}`;
     }
     renderControls(totalPages);
   }

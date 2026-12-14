@@ -2,48 +2,6 @@
   const page = document.querySelector("[data-about-page]");
   if (!page) return;
 
-  const portraitCard = page.querySelector("[data-about-portrait-card]");
-  const rightColumn = page.querySelector(".about-dossier-right");
-  const wideLayout = window.matchMedia("(min-width: 1121px)");
-
-  function measureExpandedColumnHeight() {
-    if (!portraitCard || !rightColumn) return;
-
-    if (!wideLayout.matches) {
-      page.style.removeProperty("--about-expanded-column-height");
-      return;
-    }
-
-    const panels = Array.from(page.querySelectorAll("[data-about-toggle]"))
-      .map((button) => {
-        const panelId = button.getAttribute("aria-controls");
-        return panelId ? document.getElementById(panelId) : null;
-      })
-      .filter(Boolean);
-    const hiddenStates = panels.map((panel) => panel.hidden);
-
-    panels.forEach((panel) => {
-      panel.hidden = false;
-    });
-
-    const columnItems = Array.from(rightColumn.children);
-    const rowGap = parseFloat(window.getComputedStyle(rightColumn).rowGap) || 0;
-    const height = Math.ceil(
-      columnItems.reduce((total, item) => total + item.getBoundingClientRect().height, 0) +
-      Math.max(0, columnItems.length - 1) * rowGap
-    );
-    page.style.setProperty("--about-expanded-column-height", `${height}px`);
-
-    panels.forEach((panel, index) => {
-      panel.hidden = hiddenStates[index];
-    });
-  }
-
-  measureExpandedColumnHeight();
-  window.addEventListener("resize", () => {
-    window.requestAnimationFrame(measureExpandedColumnHeight);
-  });
-
   page.querySelectorAll("[data-about-toggle]").forEach((button) => {
     const panelId = button.getAttribute("aria-controls");
     const panel = panelId ? document.getElementById(panelId) : null;

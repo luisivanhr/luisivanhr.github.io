@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {%- seo -%}
+    {% if page.desk %}<link rel="preload" as="image" href="{{ '/assets/images/desk/studio-dusk.png' | relative_url }}">{% endif %}
     <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ asset_version }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
@@ -12,22 +13,33 @@
     <script defer src="{{ '/assets/js/site.js' | relative_url }}?v={{ asset_version }}"></script>
     {% if page.desk %}
     <script defer src="{{ '/assets/js/desk.js' | relative_url }}?v={{ asset_version }}"></script>
+    <script type="module" src="{{ '/assets/js/studio.js' | relative_url }}?v={{ asset_version }}"></script>
     {% endif %}
+    {% if jekyll.environment == "production" %}
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "46cee38d896e4f968d458e9b1d5039cb"}'></script>
+    {% endif %}
+    <link rel="stylesheet" href="{{ '/assets/css/studio.css' | relative_url }}?v={{ asset_version }}">
   </head>
-  <body>
+  <body class="view-{{ page.layout }}{% if page.desk %} desk-page{% endif %}">
     <a class="skip" href="{{ '/classic/' | relative_url }}">Skip interactive desk (classic site)</a>
 
     <header class="site-nav" role="navigation" aria-label="Primary">
       <div class="nav-teaser">
-        <a href="{{ '/' | relative_url }}" class="home-link">Home</a>
+        <a href="{{ '/' | relative_url }}" class="home-link">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8m-16-1v10h5v-6h4v6h5V10"/></svg>Home
+        </a>
         <button id="nav-toggle" class="nav-menu-toggle" type="button" aria-expanded="false" aria-controls="nav-list">
-          <span class="teaser-text">
-          <strong>Explore the desk! Click objects, or click here to open the classic menu &#9662;</strong>
-          </span>
+          Classic menu <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
         </button>
+        {% if page.desk %}
+        <button id="tag-toggle" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg>
+          <span>Hide labels</span>
+        </button>
+        {% else %}
+        <a class="site-owner" href="{{ '/about/' | relative_url }}">Luis Iván Hernández Ruíz</a>
+        {% endif %}
       </div>
-
       <nav id="nav-list" hidden>
         <ul>
           <li><a class="brand" aria-disabled="true">Luis Iv&aacute;n Hern&aacute;ndez Ru&iacute;z</a></li>
@@ -51,5 +63,8 @@
     </header>
 
     {{ content }}
+    {% unless page.desk %}
+    <link rel="stylesheet" href="{{ '/assets/css/reading.css' | relative_url }}?v={{ asset_version }}">
+    {% endunless %}
   </body>
 </html>

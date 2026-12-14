@@ -302,11 +302,13 @@ Use normal `q` values for broad search. Wrap the full `q` value in quotes for ex
 
 ## Homepage Feeds And Desk Details
 
-JSON feeds are generated through `data/*.json` pages and `_layouts/feed.json.html`. The homepage currently fetches feeds for Blog, Models, Courses, and News. Publications, Presentations, Achievements, Hobbies, and CV navigate directly without hover feeds.
+JSON feeds are generated through `data/*.json` pages and `_layouts/feed.json.html`. The desk uses the Blog and News feeds for hover previews and the Models feed for the left monitor. The blackboard links to Courses.
 
 The Models feed powers the rotating desk monitor. It emits the full model list sorted by `updated`; the homepage samples up to eight image-bearing models per session: the three most recent plus five randomly selected older models. If no models have images, the same rule falls back to all models.
 
-To change homepage hotspot locations, edit `_includes/desk-hotspots.svg`. To change the desk background, replace `assets/images/desk/background.png`. To change equations on the blackboard, edit `data/equations.json`.
+Edit `data/equations.json` to change the text or equations on the blackboard. The Courses banner uses `_data/course_banner.yml` separately. Each course card uses `course_hero_image` and falls back to the course's `image`.
+
+The desk links come from `_data/nav.yml`. Their positions in `assets/js/studio.js` use a 1672 × 941 coordinate system. The two lighting states use `assets/images/desk/studio-dusk.png` and `assets/images/desk/studio.png`. Keep their framing identical so the links and the animated objects in `assets/js/room.js` stay aligned.
 
 ## Validation And CI
 

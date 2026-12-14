@@ -37,6 +37,7 @@ layout: default
   {% if has_demo %}{% assign demo_count = demo_count | plus: 1 %}{% endif %}
 {% endfor %}
 
+<header class="study-banner directory-banner banner-models"><h1 id="models-title">{{ page.title | default: "Models" }}</h1></header>
 <main class="models-page" data-models-page>
   <svg aria-hidden="true" focusable="false" class="models-icons">
     <symbol id="models-icon-search" viewBox="0 0 24 24">
@@ -67,7 +68,7 @@ layout: default
   <section class="models-shell" aria-labelledby="models-title">
     <header class="models-hero">
       <div>
-        <h1 id="models-title">{{ page.title | default: "Models" }}</h1>
+
         <p>{{ page.summary | default: "A searchable library of models and modeling notes across machine learning, physical, mathematical, statistical, simulation, and computational work." }}</p>
       </div>
       <dl class="models-stats" aria-label="Models library summary">

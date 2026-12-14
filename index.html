@@ -4,23 +4,48 @@ layout: default
 desk: true
 ---
 
-<div id="desk-wrap" style="--desk-bg-image: url('{{ '/assets/images/desk/background.png' | relative_url }}');">
+<main id="desk-wrap" aria-label="Interactive desk" style="--desk-bg-image:url('{{ '/assets/images/desk/studio-dusk.png' | relative_url }}');--desk-lit-image:url('{{ '/assets/images/desk/studio.png' | relative_url }}')">
   <div class="stage">
-    <div class="desk-bg" role="img" aria-label="Interactive desk scene">
-
-      {% include desk-hotspots.svg %}   <!-- hotspots-only SVG -->
-      <div id="board-math" class="board-math" data-src="{{ '/data/equations.json' | relative_url }}"></div>
-      <a id="screen-models" class="screen models" data-src="{{ '/data/models.json' | relative_url }}" aria-label="Latest models"></a>
+    <div class="desk-bg" data-art="{{ '/assets/images/desk/' | relative_url }}">
+      <div id="render"></div>
+      <div class="desk-plane">
+        <div id="portrait-glass" aria-hidden="true">
+          <img src="{{ '/assets/images/desk/portrait.png' | relative_url }}" alt="">
+        </div>
+        <div id="board-math" class="board-math" data-src="{{ '/data/equations.json' | relative_url }}"></div>
+        {% include study-details.html %}
+        {% include processing.html %}
+        <div id="motion" aria-hidden="true"></div>
+        <nav id="desk-hotspots" aria-label="Desk objects">
+          {% for item in site.data.nav %}
+            {% assign target = item.url | remove: "/" %}
+            <a class="hotspot" data-target="{{ target }}" href="{{ item.url | relative_url }}"
+               {% if target == "news" or target == "blog" %}data-feed="{{ '/data/' | append: target | append: '.json' | relative_url }}"{% endif %}>
+              <span class="tag">{{ item.title }}</span>
+            </a>
+          {% endfor %}
+          <button id="desk-lamp" type="button" role="switch" aria-checked="false" title="Turn lights on">
+            <span class="tag">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 17c0-4-3-4-3-8a6 6 0 1 1 12 0c0 4-3 4-3 8Z"/>
+                <path d="M10 20h4m-3 2h2"/>
+              </svg>
+              Lights
+            </span>
+          </button>
+          <a class="screen-frame" href="{{ '/models/' | relative_url }}" aria-label="Latest models">
+            <div id="screen-models" class="screen models" data-src="{{ '/data/models.json' | relative_url }}"></div>
+            <span class="tag" aria-hidden="true">Model preview</span>
+          </a>
+        </nav>
+      </div>
     </div>
   </div>
-</div>
-
-
-
+</main>
 <div id="tooltip"
      data-about-title="About me"
      data-about-summary="Luis Iv&aacute;n Hern&aacute;ndez Ru&iacute;z | AlpacaTech株式会社 | Mathematics PhD"
-     data-about-image="{{ '/assets/thumbs/hover-feeds/about_thumb.gif' | relative_url }}"
+     data-about-image="{{ '/assets/images/desk/portrait.png' | relative_url }}"
      hidden>
   <img class="thumb" alt="">
   <div class="info">

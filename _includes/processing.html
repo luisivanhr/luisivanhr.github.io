@@ -1,0 +1,43 @@
+<!-- This artwork sits on the right screen. The model carousel has its own live link. -->
+<svg id="processing" viewBox="847 464 370 182" aria-hidden="true" focusable="false">
+  <path d="M865 479l7 6-7 6" fill="none" stroke="#51e3ed" stroke-width="2.4"/>
+  <text x="883" y="492" textLength="152" lengthAdjust="spacingAndGlyphs">Processing...</text>
+  <path class="cursor" stroke="#87f7ff" stroke-width="2" d="M1040 477v17"/>
+
+  <!-- Whiskers grow from the actual sample positions in the illustration. -->
+  <g class="intervals">
+    <path d="M873 588h8m-4 0v16m-4 0h8"/>
+    <path d="M890 555h8m-4 0v27m-4 0h8"/>
+    <path d="M906 562h8m-4 0v21m-4 0h8"/>
+    <path d="M928 527h8m-4 0v33m-4 0h8"/>
+    <path d="M950 551h8m-4 0v29m-4 0h8"/>
+    <path d="M968 535h8m-4 0v27m-4 0h8"/>
+    <path d="M990 515h8m-4 0v40m-4 0h8"/>
+  </g>
+
+  <!-- Each layer receives the signal just as the preceding pulse arrives. -->
+  <g class="signals">
+    <g class="pass-one">
+      <path pathLength="1" d="M1044 551L1095 525"/>
+      <path pathLength="1" d="M1044 551L1095 586"/>
+      <path pathLength="1" d="M1044 586L1095 557"/>
+      <path pathLength="1" d="M1044 586L1095 613"/>
+    </g>
+    <g class="pass-two">
+      <path pathLength="1" d="M1095 525L1178 535"/>
+      <path pathLength="1" d="M1095 557L1178 579"/>
+      <path pathLength="1" d="M1095 586L1178 535"/>
+      <path pathLength="1" d="M1095 613L1178 579"/>
+    </g>
+    <g class="inputs">
+      <circle cx="1044" cy="551" r="7"/><circle cx="1044" cy="586" r="7"/>
+    </g>
+    <g class="hidden-layer">
+      <circle cx="1095" cy="525" r="7"/><circle cx="1095" cy="557" r="7"/>
+      <circle cx="1095" cy="586" r="7"/><circle cx="1095" cy="613" r="7"/>
+    </g>
+    <g class="outputs">
+      <circle cx="1178" cy="535" r="7"/><circle cx="1178" cy="579" r="7"/>
+    </g>
+  </g>
+</svg>

@@ -85,7 +85,8 @@
   const list = document.getElementById('nav-list');
   if (!btn || !list) return;
 
-  const saved = localStorage.getItem('navOpen') === '1';
+  let saved = false;
+  try { saved = localStorage.getItem('navOpen') === '1'; } catch (_) {}
   if (saved) {
     list.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
@@ -104,12 +105,10 @@
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
   });
 
-  if (!saved) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(() => {
-      if (!reduce) {
-        btn.animate([{transform:'translateY(0)'},{transform:'translateY(2px)'},{transform:'translateY(0)'}], {duration:500,iterations:1});
-      }
-    }, 1200);
-  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !list.hidden) {
+      toggle();
+      btn.focus();
+    }
+  });
 })();

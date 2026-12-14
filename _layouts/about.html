@@ -11,11 +11,12 @@ layout: default
 {% assign about_contact_icons = "linkedin,email" | split: "," %}
 <link rel="stylesheet" href="{{ '/assets/css/about.css' | relative_url }}?v={{ asset_version }}">
 
+<header class="study-banner directory-banner banner-about"><h1 id="about-title">About me</h1></header>
 <main class="about-page" data-about-page>
   {% include profile-icons.html %}
   <section class="about-main" aria-labelledby="about-title">
     <header class="about-head">
-      <h1 id="about-title">About me</h1>
+
       <ul class="about-tags" aria-label="Research fields">
         <li>Mathematics</li>
         <li>Physics</li>
@@ -24,20 +25,20 @@ layout: default
     </header>
 
     <div class="about-dossier-grid">
-      <aside class="about-portrait-card" data-about-portrait-card>
+      <aside class="about-portrait-card">
         <figure class="about-portrait-frame">
-          <img src="{{ '/assets/thumbs/hover-feeds/about_thumb.gif' | relative_url }}" alt="Luis Ivan Hernandez Ruiz portrait">
+          <img src="{{ '/assets/thumbs/hover-feeds/about_thumb.gif' | relative_url }}" alt="Luis Iván Hernández Ruíz portrait">
         </figure>
         <div>
-          <span class="about-label">Luis Ivan Hernandez Ruiz</span>
+          <span class="about-label">Luis Iván Hernández Ruíz</span>
           <p>Mathematics PhD, Physics M.Sc. <br>Mexican <br>Kyoto University | UNAM</p>
         </div>
         <div class="about-identity-row">
-          <strong>Current affiliation:</strong>
+          <strong>Current affiliation</strong>
           <p>AlpacaTech株式会社</p>
         </div>
         <div class="about-identity-row">
-          <strong>Contact:</strong>
+          <strong>Contact</strong>
           <div class="about-contact-actions profile-action-list">
             {% for contact_icon in about_contact_icons %}
               {% for link in cv_socials.links %}
@@ -52,7 +53,7 @@ layout: default
           </div>
         </div>
         <div class="about-identity-row about-cv-row">
-          <strong>CV details:</strong>
+          <strong>CV details</strong>
           <a class="about-cv-button profile-link-button" href="{{ '/cv/' | relative_url }}">
             <svg viewBox="0 0 297 297" aria-hidden="true" focusable="false">
               <path d="M291.419 57.627 150.78 15.006c-1.49-.452-3.068-.451-4.56 0L5.581 57.627C.403 59.197 0 63.781 0 65.149c0 1.367.403 5.952 5.581 7.521l68.331 20.708 71.893-29.716c3.613-1.486 7.744.232 9.233 3.843 1.489 3.611-.232 7.744-3.843 9.233l-56.003 23.09 51.028 15.464h-.001c1.494.452 3.071.452 4.561 0L291.42 72.67c5.177-1.569 5.58-6.154 5.58-7.521 0-1.368-.402-5.953-5.581-7.522z"/>
@@ -76,11 +77,11 @@ layout: default
           <div class="about-panel-body" id="about-short-bio-panel" role="region" aria-labelledby="about-short-bio-toggle">
             <p>
             I am a Physicist and Mathematician. My research philosophy emphasizes that meaningful research must be grounded in solid theoretical foundations.
-            </p><br>
+            </p>
 
             <p>
             For me, one of the most enjoyable aspects of research is translating the behavior of natural phenomena into mathematical language in order to construct models. I strongly believe that a solid understanding of theory helps us better recognize both the strengths and limitations of our models.
-            </p><br>
+            </p>
 
             <p>
             At the same time, models are only approximations of reality. While Mathematics can be derived through a sequence of logical steps — what I would describe as the “purest form of sincerity”: if A, then B — applied research also demands sincerity in other forms: ensuring the quality of our data, verifying that the assumptions of our models are satisfied, and reporting not only our findings, but also the degree of confidence we place in them after rigorous validation.
@@ -96,7 +97,7 @@ layout: default
           <div class="about-panel-body" id="about-research-panel" role="region" aria-labelledby="about-research-toggle">
             <p>
             My research interests are interdisciplinary. My studies in several areas of Physics and Mathematics led to a deep interest in Statistics, Statistical Mechanics, Dynamical Systems, Stochastic Processes, and Probability Theory.
-            </p><br>
+            </p>
 
             <p>
             More recently, I have also been exploring Machine Learning topics such as Training Dynamics and Optimization. While I remain open to continuously expanding my interests, I am currently focused on developing deeper understanding and integrating that knowledge into applied modeling problems in areas such as Finance, Time Series Analysis, Physical Systems, and Sports Analysis.
@@ -111,38 +112,38 @@ layout: default
             <span class="about-panel-meta">{{ photobook_entries | size }} entries</span>
           </button>
           <div class="about-panel-body" id="about-photobook-panel" role="region" aria-labelledby="about-photobook-toggle">
-            <div class="about-scroll-widget" aria-label="Scrollable photobook entries">
-              {% if photobook_entries.size > 0 %}
-                <ul class="about-photo-list">
-                  {% for photo in photobook_entries %}
-                    {% assign photo_tone = photo.tone | default: "blue" %}
-                    {% assign photo_label = photo.label | default: photo.date %}
-                    {% assign photo_image = photo.image | default: "" %}
-                    {% assign photo_alt = photo.image_alt | default: photo.title %}
-                    <li>
-                      <button class="about-photo-card" type="button"
-                        data-preview-title="{{ photo.title | escape }}"
-                        data-preview-caption="{{ photo.caption | escape }}"
-                        data-preview-tone="{{ photo_tone | escape }}"
-                        data-preview-image="{% if photo_image != "" %}{{ photo_image | relative_url }}{% endif %}"
-                        data-preview-image-alt="{{ photo_alt | escape }}">
-                        <span class="about-photo-title">{{ photo.title }}{% if photo_label %}<small>{{ photo_label }}</small>{% endif %}</span>
-                        {% if photo_image != "" %}
-                          <span class="about-photo-thumb has-image">
-                            <img src="{{ photo_image | relative_url }}" alt="{{ photo_alt | escape }}" loading="lazy">
-                            <span class="about-photo-thumb-label">{{ photo_label | default: photo.title }}</span>
-                          </span>
-                        {% else %}
-                          <span class="about-photo-thumb is-{{ photo_tone | slugify }}">{{ photo_label | default: photo.title }}</span>
-                        {% endif %}
-                      </button>
-                    </li>
-                  {% endfor %}
-                </ul>
-              {% else %}
-                <p class="about-photobook-empty">No photobook entries yet.</p>
-              {% endif %}
-            </div>
+            {% if photobook_entries.size > 0 %}
+              <ul class="about-photo-list">
+                {% for photo in photobook_entries %}
+                  {% assign photo_tone = photo.tone | default: "blue" %}
+                  {% assign photo_label = photo.label | default: photo.date %}
+                  {% assign photo_image = photo.image | default: "" %}
+                  {% assign photo_alt = photo.image_alt | default: photo.title %}
+                  <li>
+                    <button class="about-photo-card" type="button"
+                      data-preview-title="{{ photo.title | escape }}"
+                      data-preview-caption="{{ photo.caption | escape }}"
+                      data-preview-tone="{{ photo_tone | escape }}"
+                      data-preview-image="{% if photo_image != "" %}{{ photo_image | relative_url }}{% endif %}"
+                      data-preview-image-alt="{{ photo_alt | escape }}">
+                      <span class="about-photo-title">{{ photo.title }}{% if photo_label %}<small>{{ photo_label }}</small>{% endif %}</span>
+                      {% if photo_image != "" %}
+                        <img class="about-photo-thumb" src="{{ photo_image | relative_url }}" alt="{{ photo_alt | escape }}" loading="lazy">
+                      {% else %}
+                        <span class="about-photo-date">
+                          {% if photo.date and photo.date != "" %}{{ photo.date | date: "%b %-d, %Y" }}{% endif %}
+                          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                        </span>
+                      {% endif %}
+                    </button>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="about-photobook-empty">No photobook entries yet.</p>
+            {% endif %}
           </div>
         </section>
       </div>

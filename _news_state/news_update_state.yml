@@ -202,7 +202,7 @@ data_items:
   publications:
     renewal-convergence-rates:
       id: renewal-convergence-rates
-      hash: 1c833c261a090f61c223f9cde79f50c17e86dbfb6ddd32266d5be2d4aa19d3aa
+      hash: 9c9a6a643ee77a37cec9840da1a6055bcfcd88874bc79c585cee411a7fe77429
       title: Results for Convergence Rates Associated with Renewal Processes
       date: '2025-07-01'
       updated: '2025-07-01'
@@ -214,7 +214,7 @@ data_items:
       category: ''
     renewal-hawkes-cluster:
       id: renewal-hawkes-cluster
-      hash: bf1d31a7a565fce31c470c60c7b19d40dc7b49cdafa00ced5d42eabf39b87067
+      hash: 20784507c8246c138a408befa4a3669a3e1bdace3b69cfae5c2d462ef3e0162b
       title: A Cluster Representation of the Renewal Hawkes Process
       date: '2025-06-01'
       updated: '2025-06-01'
@@ -226,7 +226,7 @@ data_items:
       category: ''
     renewal-hawkes-lln-clt:
       id: renewal-hawkes-lln-clt
-      hash: 103a03f5771d71e396b5e3eaf20471b7a23603afe401e08cd27c60c70baa3229
+      hash: 414077719c8faad915501a6460b6082c383d50bd3fcb716fb34785236a0aa25a
       title: Law of Large Numbers and Central Limit Theorem for Renewal Hawkes Processes
       date: '2025-05-01'
       updated: '2025-05-01'
@@ -238,7 +238,7 @@ data_items:
       category: ''
     semi-markov-asymptotic-normality:
       id: semi-markov-asymptotic-normality
-      hash: a1c57cd98439a1cdacaa023144b647636c951b92cc8362d9d3c61d31de9600ca
+      hash: 15bff5b1c298bbe3cab19212b73754e750f3ab7e7ec989071b59cbbe28f6d452
       title: Asymptotic Normality in Multi-Dimension of Nonparametric Estimators for
         Discrete-Time Semi-Markov Chains
       date: '2025-04-01'
@@ -251,7 +251,7 @@ data_items:
       category: ''
     renewal-hawkes-rims:
       id: renewal-hawkes-rims
-      hash: 49a39b62710d2306dbd6ee4425e6c9c6fa92bf427331de6b21626cf29ad40bde
+      hash: 116e17e17513ccc2b18ec55ac2399abd155a127c26c46fed63d59c2fcef9528a
       title: Limit Theorems for Renewal Hawkes Processes
       date: '2023-01-01'
       updated: '2023-01-01'
