@@ -310,6 +310,8 @@ Edit `data/equations.json` to change the text or equations on the blackboard. Th
 
 The desk links come from `_data/nav.yml`. Their positions in `assets/js/studio.js` use a 1672 × 941 coordinate system. The two lighting states use `assets/images/desk/studio-dusk.png` and `assets/images/desk/studio.png` as source files. Keep their framing identical so the links and animated objects stay aligned.
 
+The News sheet uses the first diagram in `prints.webp`. If you change its artwork, geometry or lighting in `assets/js/room.js`, refresh `assets/images/desk/news-rest-dusk.png` and `news-rest.png` with transparent 1672 × 941 renders of the sheet at rest, with the lamp off and on respectively. The image optimizer puts these frames into every room size so the print is visible even without WebGL.
+
 ### Optimized assets
 
 Jekyll serves the checked-in WebP files. After replacing a source image listed in `scripts/optimize_images.cjs`, run that script and commit the refreshed images, tiny preview and image map. New model images without a preview use the source URL. Optionally run `scripts/cache_board.cjs` after changing the equations to avoid a typesetting download. Both scripts are offline authoring tools. For example, in PowerShell with Node installed, run the commands you need from the repository root.

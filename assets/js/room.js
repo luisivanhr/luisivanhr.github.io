@@ -89,10 +89,11 @@ function surfaceProjection(){
     for(let i=0;i<p.count;i++){
       v.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);
       const s=1-v.z/F;
+      // Room bitmaps use the same top-left origin as the desk artwork.
       if(custom) {
         const [x,y]=custom(i,v);
-        coords.push(x/W,1-y/H,1);
-      }else coords.push(s*.5+v.x/W,s*.5+v.y/H,s);
+        coords.push(x/W,y/H,1);
+      }else coords.push(s*.5+v.x/W,s*.5-v.y/H,s);
     }
     mesh.geometry.setAttribute('origin',new T.Float32BufferAttribute(coords,3));
     mesh.material=material;
@@ -271,12 +272,17 @@ function papers(scene,print){
   const centre=corners[3],axis=corners[2].clone().sub(centre).normalize();
   pivot.position.copy(centre);
   uv(face(pivot,corners.map(p=>p.clone().sub(centre)),lit(0xfff8eb,print)));
-  const mat=flat(0x201408,.25);
-  face(root,corners.map(p=>p.clone().add(new V(1,-1,0))),mat);
+  // The printed top sheet is part of the static room. As it lifts, reveal
+  // blank stock with a deeper shadow at the hinge instead of a second print.
+  const stock=lit(0xd9ccb1);
+  stock.vertexColors=true;
+  const under=face(root,corners.map(p=>p.clone().add(new V(0,-.3,0))),stock);
+  under.geometry.setAttribute('color',new T.Float32BufferAttribute([
+    1,1,1, 1,1,1, .48,.48,.48, .48,.48,.48
+  ],3));
   return t=>{
     root.visible=t>0;
     pivot.quaternion.setFromAxisAngle(axis,.24*t);
-    mat.opacity=.30*t;
   };
 }
 
@@ -310,22 +316,51 @@ export async function makeStudy(host,base,roomArt){
     t.repeat.set(.49,.49);t.offset.set(.005+.5*i,.005);t.needsUpdate=true;
     return t;
   });
-  // Reuse the decoded responsive images. All materials share these uniforms
-  // so a resize or lamp toggle never requests a second copy of the room.
+  // A <picture> can have three different sizes: layout, density-corrected
+  // intrinsic size and decoded pixels. Three must use one size for both the
+  // mip chain and the upload. A bitmap also stays stable across srcset changes.
   const bake=surfaceProjection();
-  function setArtwork(dark,lit){
-    const previous=new Set([bake.dusk.value,bake.photo.value]);
-    for(const [uniform,img] of [[bake.dusk,dark],[bake.photo,lit]]){
-      if(!img?.naturalWidth || !img.complete || uniform.value?.name===img.currentSrc)continue;
-      uniform.value=configure(new T.Texture(img));
-      uniform.value.name=img.currentSrc;
+  async function roomTexture(img){
+    const src=img.currentSrc;
+    let texture;
+    try {
+      const pixels=await createImageBitmap(img);
+      texture=new T.Texture(pixels);
+      texture.addEventListener('dispose',()=>pixels.close());
+    } catch {
+      // Some browsers can draw a responsive image but cannot snapshot it.
+      if(img.currentSrc!==src || !img.complete || !img.naturalWidth)return null;
+      const copy=document.createElement('canvas');
+      copy.width=W;copy.height=H;
+      copy.getContext('2d').drawImage(img,0,0,W,H);
+      texture=new T.CanvasTexture(copy);
     }
-    if(!lit?.complete || !lit.naturalWidth)bake.photo.value=bake.dusk.value;
-    previous.delete(bake.dusk.value);
-    previous.delete(bake.photo.value);
-    for(const texture of previous)texture?.dispose();
+    texture.flipY=false;
+    texture.name=src;
+    return configure(texture);
   }
-  setArtwork(roomArt);
+  let revision=0;
+  async function setArtwork(dark,lit){
+    const request=++revision;
+    if(!dark.complete || !dark.naturalWidth)return;
+    const previous=new Set([bake.dusk.value,bake.photo.value]);
+    const resolve=img=>[...previous].find(t=>t?.name===img.currentSrc) || roomTexture(img);
+    const [dusk,photo]=await Promise.all([
+      resolve(dark),lit?.complete && lit.naturalWidth ? resolve(lit) : null
+    ]);
+    if(request!==revision || !dusk){
+      // A newer resize won. Discard only bitmaps owned by this request.
+      if(dusk && !previous.has(dusk))dusk.dispose();
+      if(photo && !previous.has(photo))photo.dispose();
+      return;
+    }
+    bake.dusk.value=dusk;
+    bake.photo.value=photo || dusk;
+    previous.delete(dusk);
+    previous.delete(photo);
+    for(const texture of previous)texture?.dispose();
+    if(active)wake();
+  }
   const fill=new T.HemisphereLight(0xffffff,0xb99f8c);
   const key=new T.DirectionalLight();
   key.position.set(-150,630,360);scene.add(fill,key);
@@ -369,8 +404,9 @@ export async function makeStudy(host,base,roomArt){
       busy||=open?t<1:t>0;
       show||=t>0;
     }
-    host.style.visibility=show?'visible':'hidden';
-    if(show)renderer.render(scene,camera);
+    const visible=show && bake.dusk.value;
+    host.style.visibility=visible?'visible':'hidden';
+    if(visible)renderer.render(scene,camera);
     pending=busy?requestAnimationFrame(draw):0;
   }
   function wake(){
@@ -378,6 +414,7 @@ export async function makeStudy(host,base,roomArt){
     last=performance.now();
     pending=requestAnimationFrame(draw);
   }
+  await setArtwork(roomArt);
   draw(performance.now());
   return {
     setArtwork,
