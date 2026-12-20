@@ -119,10 +119,16 @@ body {
   align-self: start;
 }
 
+/* Reserve each illustration's viewBox before it loads so early jumps stay aligned. */
 .lesson-plate {
   display: block;
   width: 100%;
+  aspect-ratio: auto 344 / 258;
   align-self: center;
+}
+
+.course-section[data-course-slug="reinforcement-learning"] .lesson-plate {
+  aspect-ratio: auto 344 / 226;
 }
 
 .course-kicker,

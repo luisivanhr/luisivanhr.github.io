@@ -15,7 +15,7 @@ layout: default
   {% assign index_url = course_url | append: "index/" %}
 {% endunless %}
 
-<article class="course-section course-section--{{ section_style }}" data-course-material>
+<article class="course-section course-section--{{ section_style }}" data-course-material data-course-slug="{{ course_slug | escape }}">
   <div class="course-section-body">
     <main class="course-section-main">
       <article class="course-section-paper">
