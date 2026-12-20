@@ -157,14 +157,26 @@ layout: default
             data-course-id="{{ course_id }}"
             data-course-slug="{{ course_slug | escape }}"
             data-course-index-url="{{ index_url | relative_url }}">
-            <header class="course-detail-header">
-              <span class="course-type-label">Selected course</span>
-              <h2><a class="course-detail-title-link" href="{{ course.url | relative_url }}">{{ course.title }}</a></h2>
-              <div class="course-meta">
-                {% if course_updated %}<span>Updated {{ course_updated | date: "%b %Y" }}</span>{% endif %}
-                {% if course_created and course_updated != course_created %}<span>Created {{ course_created | date: "%b %Y" }}</span>{% endif %}
-                <span data-course-index-count>Index loading</span>
+            {% assign cover = course.course_hero_image | default: course.image %}
+            <header class="course-detail-header{% if cover %} with-art{% endif %}">
+              <div>
+                <span class="course-type-label">Selected course</span>
+                <h2><a class="course-detail-title-link" href="{{ course.url | relative_url }}">{{ course.title }}</a></h2>
+                <div class="course-meta">
+                  {% if course_updated %}<span>Updated {{ course_updated | date: "%b %Y" }}</span>{% endif %}
+                  {% if course_created and course_updated != course_created %}<span>Created {{ course_created | date: "%b %Y" }}</span>{% endif %}
+                  <span data-course-index-count>Index loading</span>
+                </div>
               </div>
+              {% if cover %}
+                <button class="course-art" type="button" aria-haspopup="dialog" aria-controls="course-art-viewer"
+                        aria-label="Enlarge illustration for {{ course.title | escape }}">
+                  <img src="{{ cover | relative_url }}" alt="{{ course.course_hero_image_alt | default: course.image_alt | default: course.title | escape }}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 6.5v7M6.5 10h7"/>
+                  </svg>
+                </button>
+              {% endif %}
             </header>
 
             <div class="course-drawer-body">
@@ -250,6 +262,16 @@ layout: default
         {% endfor %}
       </aside>
     </div>
+
+    <dialog id="course-art-viewer" aria-labelledby="course-art-title">
+      <form method="dialog">
+        <h2 id="course-art-title"></h2>
+        <button type="submit" autofocus aria-label="Close illustration">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+        </button>
+      </form>
+      <img alt="">
+    </dialog>
 
     <div class="courses-layout courses-search-view" data-search-view hidden>
       <section class="course-search-results" aria-live="polite" aria-label="Course search results">

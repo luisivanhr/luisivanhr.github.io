@@ -42,6 +42,23 @@
       });
     }
 
+    var viewer = page.querySelector("#course-art-viewer");
+    if (viewer) {
+      page.querySelectorAll(".course-art").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var source = button.querySelector("img");
+          var image = viewer.querySelector("img");
+          image.src = source.currentSrc || source.src;
+          image.alt = source.alt;
+          viewer.querySelector("h2").textContent = button.closest("header").querySelector("h2").textContent;
+          viewer.showModal();
+        });
+      });
+      viewer.addEventListener("click", function (event) {
+        if (event.target === viewer) viewer.close();
+      });
+    }
+
     function activateTab(detail, tabName) {
       var tabs = Array.prototype.slice.call(detail.querySelectorAll("[data-course-tab]"));
       var panels = Array.prototype.slice.call(detail.querySelectorAll("[data-course-panel]"));

@@ -142,6 +142,44 @@
 .courses-page .course-detail-header h2{font:400 clamp(27px,2.2vw,40px)/1.16 var(--serif);margin:.28em 0}
 .courses-page .course-detail-header h2,.courses-page .course-tile strong{text-wrap:balance}
 .courses-page .course-detail-title-link::after{content:"↗";font:normal .68em sans-serif;margin-left:.35em}
+.course-detail[data-course-detail]{container-type:inline-size}
+.course-detail-header.with-art{display:grid;grid-template-columns:minmax(0,1fr) min(35%,17rem);align-items:center;gap:1em}
+.course-art{
+  display:block;position:relative;width:100%;padding:0;border:0;border-radius:4px;
+  background:transparent;color:var(--reading-ink);cursor:zoom-in
+}
+.course-art img{display:block;width:100%;height:auto;max-height:17rem;object-fit:contain;border-radius:inherit}
+.course-art svg,#course-art-viewer svg{
+  width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round
+}
+.course-art svg{
+  position:absolute;bottom:-.55rem;right:-.55rem;padding:.42rem;box-sizing:content-box;
+  background:var(--panel-paper);border:1px solid var(--panel-edge);border-radius:50%;box-shadow:0 2px 5px #09252e1c
+}
+.course-art:is(:hover,:focus-visible) svg,#course-art-viewer button:is(:hover,:focus-visible){
+  background:var(--courses-blue);color:var(--panel-paper)
+}
+@media(max-width:660px){
+  .course-detail-header.with-art{grid-template-columns:minmax(0,1fr) 42%}
+}
+@container (max-width:500px){
+  .course-detail-header.with-art{grid-template-columns:minmax(0,1fr)}
+  .course-art{justify-self:center;width:min(90%,15rem)}
+}
+html:has(#course-art-viewer[open]){overflow:hidden}
+#course-art-viewer{
+  margin:auto;padding:0;border:0;border-radius:6px;background:var(--panel-paper);color:var(--reading-ink);
+  width:min(94vw,64rem,91dvh);max-height:94dvh;box-shadow:0 16px 65px #0005
+}
+#course-art-viewer::backdrop{background:#031519cf}
+#course-art-viewer form{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.55rem .8rem .55rem 1.2rem}
+#course-art-viewer h2{margin:0;font:400 clamp(18px,2.2vw,26px)/1.2 var(--serif)}
+#course-art-viewer button{
+  display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;background:none;
+  border:1px solid var(--panel-edge);border-radius:50%;cursor:pointer;color:inherit
+}
+#course-art-viewer img{display:block;width:100%;height:auto;max-height:calc(94dvh - 6rem);object-fit:contain}
 .courses-page .course-drawer-body{padding:.7em var(--drawer-pad) 1.15em;gap:.18em}
 .courses-page .course-tab-panel:not([data-course-panel=outline]){padding-top:.75em}
 .courses-page .course-search-results{padding:.25em 1.25em}
