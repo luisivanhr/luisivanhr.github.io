@@ -532,6 +532,152 @@
       });
   }
 
+  function prepareCourseLayout() {
+    var bar = document.querySelector(".site-nav");
+    if (bar) {
+      // The classic menu and the site title can change the height of the sticky header.
+      function measureBar() {
+        document.documentElement.style.setProperty("--course-bar-height", bar.offsetHeight + "px");
+      }
+      measureBar();
+      if (window.ResizeObserver) new ResizeObserver(measureBar).observe(bar);
+    }
+
+    var outline = document.querySelector('.home-toc a[href="#outline"]');
+    if (outline) {
+      document.querySelectorAll(".course-home-content h2[id]").forEach(function (heading) {
+        var link = document.createElement("a");
+        link.href = "#" + heading.id;
+        link.textContent = heading.textContent;
+        outline.before(link);
+      });
+    }
+
+    // Some lessons use plain HTML tables, others already have a labelled scroll region.
+    document.querySelectorAll(".course-section-content table, .course-home-content table").forEach(function (table) {
+      if (table.closest(".course-table-scroll")) return;
+      var region = document.createElement("div");
+      var heading = table.querySelector("caption, th");
+      region.className = "course-table-scroll";
+      region.tabIndex = 0;
+      region.setAttribute("role", "region");
+      region.setAttribute("aria-label", heading ? heading.textContent.trim() + " table" : "Table");
+      table.classList.add("course-table");
+      table.before(region);
+      region.appendChild(table);
+    });
+  }
+
+  function initLessonNavigation() {
+    var nav = document.getElementById("course-section-nav");
+    var sidebar = document.getElementById("lesson-sidebar");
+    var toggle = document.getElementById("course-nav-toggle");
+    var content = document.querySelector(".course-section-content");
+    if (!nav || !sidebar || !toggle || !content) return;
+
+    // Preserve author-specified subsections and generate links only when none were supplied.
+    if (!nav.children.length) {
+      content.querySelectorAll("h2, h3").forEach(function (heading) {
+        if (heading.closest(".math-block, .exercise, .code-window, .result-panel, .rail-card")) return;
+        var id = heading.id || slugify(heading.textContent);
+        if (!id) return;
+        heading.id = id;
+        var link = document.createElement("a");
+        link.className = "course-side-link";
+        link.href = "#" + id;
+        link.textContent = heading.textContent;
+        nav.appendChild(link);
+      });
+    }
+
+    var small = window.matchMedia("(max-width: 700px)");
+    function setOpen(open) {
+      toggle.hidden = !small.matches;
+      toggle.textContent = open ? "Close" : "Contents";
+      toggle.setAttribute("aria-expanded", String(open));
+      sidebar.classList.toggle("show", open);
+      sidebar.classList.toggle("hide", small.matches && !open);
+    }
+    setOpen(false);
+    function closeOnResize() { setOpen(false); }
+    if (small.addEventListener) small.addEventListener("change", closeOnResize);
+    else small.addListener(closeOnResize);
+    toggle.addEventListener("click", function () {
+      var opening = !sidebar.classList.contains("show");
+      setOpen(opening);
+      if (opening) sidebar.querySelector("a").focus({ preventScroll: true });
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !sidebar.classList.contains("show")) return;
+      setOpen(false);
+      toggle.focus();
+    });
+    document.addEventListener("click", function (event) {
+      if (sidebar.classList.contains("show") && !toggle.contains(event.target) && !sidebar.contains(event.target)) {
+        setOpen(false);
+      }
+    });
+
+    var sections = [];
+    nav.querySelectorAll("a[href*='#']").forEach(function (link) {
+      if (link.origin !== location.origin || link.pathname !== location.pathname) return;
+      var target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      sections.push({ link: link, target: target });
+      link.addEventListener("click", function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (small.matches) {
+          setOpen(false);
+          toggle.focus({ preventScroll: true });
+        }
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({ block: "start", behavior: reduceMotion ? "instant" : "smooth" });
+      });
+    });
+    if (!sections.length) return;
+
+    var current;
+    var pending = false;
+    function highlightSection() {
+      pending = false;
+      var active = sections[0].link;
+      var threshold = parseFloat(getComputedStyle(sections[0].target).scrollMarginTop) + 8;
+      sections.forEach(function (section) {
+        var rect = section.target.getBoundingClientRect();
+        if (rect.height && rect.top <= threshold) active = section.link;
+      });
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        active = sections[sections.length - 1].link;
+      }
+      if (active === current) return;
+      if (current) {
+        current.classList.remove("active");
+        current.removeAttribute("aria-current");
+      }
+      current = active;
+      current.classList.add("active");
+      current.setAttribute("aria-current", "location");
+
+      if (!small.matches && sidebar.scrollHeight > sidebar.clientHeight) {
+        var top = current.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+        if (top < 0 || top + current.offsetHeight > sidebar.clientHeight) {
+          sidebar.scrollTop += top - sidebar.clientHeight / 2;
+        }
+      }
+    }
+    function scheduleHighlight() {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(highlightSection);
+    }
+    window.addEventListener("scroll", scheduleHighlight, { passive: true });
+    window.addEventListener("resize", scheduleHighlight);
+    content.addEventListener("toggle", scheduleHighlight, true);
+    if (window.ResizeObserver) new ResizeObserver(scheduleHighlight).observe(content);
+    scheduleHighlight();
+  }
+
   ready(function () {
     var markerReplacer = window.CourseIndex && window.CourseIndex.replaceIndexMarkers
       ? window.CourseIndex.replaceIndexMarkers
@@ -561,89 +707,8 @@
       });
     });
 
-    var content = document.querySelector(".course-section-content");
-    var nav = document.getElementById("course-section-nav");
-    var sidebar = document.querySelector(".course-section-sidebar");
-    var navToggle = document.getElementById("course-nav-toggle");
-    var showNavIcon = "\u25c0";
-    var hideNavIcon = "\u25b6";
-
-    if (content && nav && nav.children.length === 0) {
-      var headings = Array.prototype.slice.call(content.querySelectorAll("h2, h3"));
-      headings.forEach(function (heading) {
-        if (heading.closest(".math-block, .exercise, .code-window, .result-panel, .rail-card")) return;
-        var id = heading.id || slugify(heading.textContent);
-        if (!id) return;
-        heading.id = id;
-        var link = document.createElement("a");
-        link.className = "course-side-link";
-        link.href = "#" + id;
-        link.textContent = heading.textContent;
-        nav.appendChild(link);
-      });
-      var firstLink = nav.querySelector("a");
-      if (firstLink) firstLink.classList.add("active");
-    }
-
-    if (nav && content) {
-      nav.addEventListener("click", function (event) {
-        var link = event.target.closest("a");
-        if (!link || !link.hash) return;
-        var target = document.getElementById(link.hash.slice(1));
-        if (!target) return;
-        event.preventDefault();
-        var y = target.getBoundingClientRect().top + window.scrollY - 100;
-        window.scrollTo({ top: y, behavior: "smooth" });
-
-        nav.querySelectorAll("a").forEach(function (item) {
-          item.classList.toggle("active", item === link);
-        });
-
-        if (window.innerWidth <= 700 && sidebar && navToggle) {
-          sidebar.classList.remove("show");
-          sidebar.classList.add("hide");
-          navToggle.textContent = showNavIcon;
-          navToggle.setAttribute("aria-label", "Show navigation");
-          navToggle.setAttribute("aria-expanded", "false");
-        }
-      });
-    }
-
-    function resizeCourseNav() {
-      if (!sidebar || !navToggle) return;
-      if (window.innerWidth <= 700) {
-        sidebar.classList.add("hide");
-        sidebar.classList.remove("show");
-        navToggle.style.display = "block";
-        navToggle.textContent = showNavIcon;
-        navToggle.setAttribute("aria-label", "Show navigation");
-        navToggle.setAttribute("aria-expanded", "false");
-      } else {
-        sidebar.classList.remove("hide", "show");
-        navToggle.style.display = "none";
-      }
-    }
-
-    resizeCourseNav();
-    window.addEventListener("resize", resizeCourseNav);
-
-    if (navToggle && sidebar) {
-      navToggle.addEventListener("click", function () {
-        if (sidebar.classList.contains("show")) {
-          sidebar.classList.remove("show");
-          sidebar.classList.add("hide");
-          navToggle.textContent = showNavIcon;
-          navToggle.setAttribute("aria-label", "Show navigation");
-          navToggle.setAttribute("aria-expanded", "false");
-        } else {
-          sidebar.classList.add("show");
-          sidebar.classList.remove("hide");
-          navToggle.textContent = hideNavIcon;
-          navToggle.setAttribute("aria-label", "Hide navigation");
-          navToggle.setAttribute("aria-expanded", "true");
-        }
-      });
-    }
+    prepareCourseLayout();
+    initLessonNavigation();
 
     var shareBtn = document.getElementById("course-share-btn");
     var shareLinks = document.getElementById("course-share-links");

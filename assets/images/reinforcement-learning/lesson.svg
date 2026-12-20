@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 226" font-family="Georgia,serif" font-size="18" text-anchor="middle" fill="#0c3036">
+<g fill="none" stroke="#995020" stroke-width="1.55" stroke-linejoin="round"><rect x="98" y="18" width="142" height="50" rx="5"/><rect x="98" y="157" width="142" height="50" rx="5"/>
+<path d="M240 43H295V182H241m8-5-8 5 8 5 M98 182H44V43H97m-8-5 8 5-8 5" />
+<path d="M169 157V69m-5 9 5-9 5 9" stroke-dasharray="4 3"/></g>
+<path fill="#faf8f1" d="M3 88H340V134H3Z"/>
+<text x="169" y="49">Agent</text><text x="169" y="188">Environment</text>
+<g font-size="15" fill="#874117"><text x="44" y="105">State</text><text x="169" y="105">Reward</text><text x="295" y="105">Action</text></g>
+<g font-style="italic"><text x="44" y="127">Sₜ₊₁</text><text x="169" y="127">Rₜ₊₁</text><text x="295" y="127">Aₜ</text></g></svg>

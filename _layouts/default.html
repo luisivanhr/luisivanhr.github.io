@@ -22,6 +22,9 @@
     <script async src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "46cee38d896e4f968d458e9b1d5039cb"}'></script>
     {% endif %}
     <link rel="stylesheet" href="{{ '/assets/css/studio.css' | relative_url }}?v={{ asset_version }}">
+    {% if page.layout == 'course' or page.layout == 'course-index' or page.layout == 'course-section' %}
+    <link rel="stylesheet" href="{{ '/assets/css/course-material.css' | relative_url }}?v={{ asset_version }}">
+    {% endif %}
   </head>
   <body class="view-{{ page.layout }}{% if page.desk %} desk-page{% endif %}">
     <a class="skip" href="{{ '/classic/' | relative_url }}">Skip interactive desk (classic site)</a>
@@ -41,6 +44,9 @@
         </button>
         {% else %}
         <a class="site-owner" href="{{ '/about/' | relative_url }}">Luis Iván Hernández Ruíz</a>
+        {% if page.layout == 'course-section' %}
+        <button id="course-nav-toggle" class="course-nav-toggle" type="button" aria-expanded="false" aria-controls="lesson-sidebar" hidden>Contents</button>
+        {% endif %}
         {% endif %}
       </div>
       <nav id="nav-list" hidden>
